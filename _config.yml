@@ -93,6 +93,10 @@ collections:
   progetti:
     output: true
     permalink: /progetti/:name/
+  # ERBACEDARIO: schede enciclopediche delle piante (cartella _erbacedario/, gestita da admin > Erbacedario, layout erba)
+  erbacedario:
+    output: true
+    permalink: /erbacedario/:name/
 
 # _pages/ contiene le pagine del sito (il tema non le vede se non e' elencata qui).
 include:
@@ -134,6 +138,14 @@ defaults:
       path: ""
     values:
       lang: it
+  - scope:
+      path: ""
+      type: erbacedario
+    values:
+      layout: erba
+      author_profile: false
+      share: false
+      related: false
   - scope:
       path: ""
       type: posts

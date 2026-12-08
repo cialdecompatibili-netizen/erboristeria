@@ -6,9 +6,11 @@
 (function(){
 const C={
   servizi:{dir:'_servizi',nome:'Servizio',plur:'Servizi',icon:'🛠',ord:'ordine',ordLabel:'Ordine (1 = primo)'},
-  progetti:{dir:'_progetti',nome:'Progetto',plur:'Progetti',icon:'🏗',ord:'importance',ordLabel:'Importanza (1 = primo)'}
+  progetti:{dir:'_progetti',nome:'Progetto',plur:'Progetti',icon:'🏗',ord:'importance',ordLabel:'Importanza (1 = primo)'},
+  // ERBACEDARIO: schede enciclopediche (layout erba). `campi` = campi extra [chiave front matter, etichetta] mostrati nell'editor.
+  erbacedario:{dir:'_erbacedario',nome:'Scheda',plur:'Erbacedario',icon:'\uD83C\uDF3F',ord:'ordine',ordLabel:'Ordine (vuoto = alfabetico)',layout:'erba',campi:[['scientifico','Nome scientifico'],['famiglia','Famiglia botanica'],['parti','Parti utilizzate'],['proprieta','Propriet\u00e0 tradizionali (separate da virgola)'],['habitat','Habitat e coltivazione']]}
 };
-const st={servizi:{path:null},progetti:{path:null}};
+const st={servizi:{path:null},progetti:{path:null},erbacedario:{path:null}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"');
 const slug=t=>t.toLowerCase().replace(/[àáâ]/g,'a').replace(/[èéê]/g,'e').replace(/[ìí]/g,'i').replace(/[òó]/g,'o').replace(/[ùú]/g,'u').replace(/[^a-z0-9\s-]/g,'').trim().replace(/\s+/g,'-');
@@ -30,6 +32,7 @@ function build(k){
         <div class="field"><label>${c.ordLabel}</label><input type="number" id="c-${k}-ord" placeholder="1"></div>
         <div class="field"><label>Mostra in home</label><select id="c-${k}-home"><option value="true">Sì</option><option value="false">No</option></select></div>
       </div>
+      ${(c.campi||[]).map(f=>`<div class="field"><label>${f[1]}</label><input type="text" id="c-${k}-${f[0]}"></div>`).join('')}
       <div class="field"><label>Descrizione breve <span class="hint" style="display:inline">mostrata nella card in home</span></label><input type="text" id="c-${k}-desc"></div>
       <div class="field"><label>Titolo SEO <span class="hint" style="display:inline">titolo per Google, max 60 caratteri</span></label><input type="text" id="c-${k}-seot"></div>
       <div class="field"><label>Descrizione SEO <span class="hint" style="display:inline">testo sotto il titolo su Google, max 155 caratteri</span></label><input type="text" id="c-${k}-seod"></div>
@@ -45,12 +48,12 @@ function build(k){
 function init(){
   const main=document.querySelector('main.main'); if(!main)return;
   const shop=[...document.querySelectorAll('.nav-label')].find(e=>e.textContent.trim()==='Impostazioni');
-  let nav='<div class="nav-label">Servizi e lavori svolti</div>';
+  let nav='<div class="nav-label">Servizi e lavori svolti</div>', nav2='<div class="nav-label">Enciclopedia</div>';
   for(const k in C){
     main.insertAdjacentHTML('beforeend',build(k));
-    nav+=`<button class="nav-item" onclick="collShow('${k}',this)"><span class="icon">${C[k].icon}</span>${C[k].plur}</button>`;
+    (k==='erbacedario'?(x=>{nav2+=x}):(x=>{nav+=x}))(`<button class="nav-item" onclick="collShow('${k}',this)"><span class="icon">${C[k].icon}</span>${C[k].plur}</button>`);
   }
-  if(shop)shop.insertAdjacentHTML('beforebegin',nav);
+  if(shop)shop.insertAdjacentHTML('beforebegin',nav+nav2);
 }
 
 window.collShow=function(k,btn){
@@ -81,7 +84,7 @@ window.collCarica=async function(k){
   const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const L=window.FOTOLIB;
   el.innerHTML=`<input type="search" class="wp-search" placeholder="Cerca ${C[k].plur.toLowerCase()}" oninput="collFiltra(this)">
-  <table class="wp-list"><thead><tr><th class="wp-th"></th><th>Titolo</th><th>${k==='servizi'?'Ordine':'Importanza'}</th><th>In home</th></tr></thead><tbody>`+
+  <table class="wp-list"><thead><tr><th class="wp-th"></th><th>Titolo</th><th>${C[k].ord==='importance'?'Importanza':'Ordine'}</th><th>In home</th></tr></thead><tbody>`+
   rows.map(x=>`<tr data-q="${h((x.title+' '+x.nome).toLowerCase())}"><td class="wp-th"><div>${x.foto&&L?`<img loading="lazy" alt="" src="${L.url(x.foto)}">`:''}</div></td>
     <td><a class="wp-t" onclick="collModifica('${k}','${x.f.path}')">${h(x.title)}</a>
     <div class="wp-ra"><a onclick="collModifica('${k}','${x.f.path}')">Modifica</a> | <a class="del" onclick="collElimina('${k}','${x.f.path}','${x.f.sha}')">Elimina</a> | <a href="${base}${k}/${x.nome}/" target="_blank" rel="noopener">Visualizza</a></div></td>
@@ -103,6 +106,7 @@ function vista(k,titolo){
 }
 window.collNuovo=function(k){
   ['title','ord','desc','seot','seod','faq','corpo'].forEach(f=>$(`c-${k}-${f}`).value=''); $(`c-${k}-home`).value='true'; ['fkw','foto','chips'].forEach(x=>{if($(`c-${k}-${x}`))$(`c-${k}-${x}`).value='';});
+  (C[k].campi||[]).forEach(f=>{$(`c-${k}-${f[0]}`).value='';});
   st[k].path=null; vista(k,'Nuovo '+C[k].nome.toLowerCase());
 };
 window.collModifica=async function(k,path){
@@ -115,6 +119,7 @@ window.collModifica=async function(k,path){
   $(`c-${k}-desc`).value=m.description||m.excerpt||''; $(`c-${k}-corpo`).value=fm[2].trim();
   $(`c-${k}-seot`).value=m.seo_title||''; $(`c-${k}-seod`).value=m.seo_description||''; if($(`c-${k}-fkw`))$(`c-${k}-fkw`).value=m.focus_keyword||''; if($(`c-${k}-foto`))$(`c-${k}-foto`).value=m.foto||''; if($(`c-${k}-chips`)){let ch=[];try{ch=JSON.parse(m.chips||'[]');}catch(x){} $(`c-${k}-chips`).value=ch.join(', ');}
   {const fq=[],re=/^[ \t]+-[ \t]+q:[ \t]*"(.*)"[ \t]*\n[ \t]+a:[ \t]*"(.*)"[ \t]*$/gm;let z;while((z=re.exec(fm[1]))){fq.push(z[1].replace(/\\"/g,'"')+' | '+z[2].replace(/\\"/g,'"'));} $(`c-${k}-faq`).value=fq.join('\n');}
+  (C[k].campi||[]).forEach(f=>{$(`c-${k}-${f[0]}`).value=m[f[0]]||'';});
   st[k].path=path; vista(k,'Modifica '+C[k].nome.toLowerCase());
 };
 window.collSalva=async function(k){
@@ -128,11 +133,11 @@ window.collSalva=async function(k){
   if(st[k].path){ // modifica: tengo gli altri campi del frontmatter (date, categories, ecc.)
     const r=await ghGet(path); if(r.ok){const d=await r.json(); sha=d.sha;
       const fm=dec(d.content).replace(/\r\n/g,'\n').match(/^---\n([\s\S]+?)\n---/);
-      if(fm){let inFaq=false;extra=fm[1].split('\n').filter(l=>{if(/^faq:/.test(l)){inFaq=true;return false;} if(inFaq&&/^\s/.test(l))return false; inFaq=false; return !/^(title|description|seo_title|seo_description|focus_keyword|foto|chips|ordine|importance|in_home|layout):/.test(l);});}}
+      if(fm){let inFaq=false;extra=fm[1].split('\n').filter(l=>{if(/^faq:/.test(l)){inFaq=true;return false;} if(inFaq&&/^\s/.test(l))return false; inFaq=false; return !/^(title|description|seo_title|seo_description|focus_keyword|foto|chips|ordine|importance|in_home|layout|scientifico|famiglia|parti|proprieta|habitat):/.test(l);});}}
   }
   if(!st[k].path&&k==='servizi')extra=['categories:','  - servizi'];
   const faqL=faqT.split('\n').map(s=>s.trim()).filter(s=>s.includes('|')).map(s=>{const i=s.indexOf('|');return `  - q: "${esc(s.slice(0,i).trim())}"\n    a: "${esc(s.slice(i+1).trim())}"`;});
-  const md=['---','layout: single',`title: "${esc(titolo)}"`,`description: "${esc(desc)}"`,...(seot?[`seo_title: "${esc(seot)}"`]:[]),...(seod?[`seo_description: "${esc(seod)}"`]:[]),...(fkw?[`focus_keyword: "${esc(fkw)}"`]:[]),...(foto?[`foto: "${esc(foto)}"`]:[]),...(chips.length?[`chips: [${chips.map(x=>`"${esc(x)}"`).join(', ')}]`]:[]),`${c.ord}: ${ord}`,`in_home: ${home}`,...(faqL.length?['faq:',...faqL]:[]),...extra,'---',corpo,''].join('\n');
+  const md=['---',`layout: ${c.layout||'single'}`,`title: "${esc(titolo)}"`,...(c.campi||[]).map(f=>[f[0],$(`c-${k}-${f[0]}`).value.trim()]).filter(x=>x[1]).map(x=>`${x[0]}: "${esc(x[1])}"`),`description: "${esc(desc)}"`,...(seot?[`seo_title: "${esc(seot)}"`]:[]),...(seod?[`seo_description: "${esc(seod)}"`]:[]),...(fkw?[`focus_keyword: "${esc(fkw)}"`]:[]),...(foto?[`foto: "${esc(foto)}"`]:[]),...(chips.length?[`chips: [${chips.map(x=>`"${esc(x)}"`).join(', ')}]`]:[]),`${c.ord}: ${ord}`,`in_home: ${home}`,...(faqL.length?['faq:',...faqL]:[]),...extra,'---',corpo,''].join('\n');
   showMsg(msg,'⏳ Salvataggio...','');
   const res=await ghPut(path,`${c.nome}: ${titolo}`,md,sha);
   if(res.ok){showMsg(msg,`✅ ${c.nome} salvato!`,'ok');startDeployPolling();st[k].path=path;}

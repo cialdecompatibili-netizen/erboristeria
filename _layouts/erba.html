@@ -1,0 +1,31 @@
+---
+layout: single
+---
+{%- comment -%}
+GUIDA-SVILUPPO: LAYOUT "erba" = scheda enciclopedica di una pianta (collection _erbacedario/). Estende "single" (titolo, briciole, tema).
+Legge dal front matter: scientifico, famiglia, parti, proprieta (separate da virgola), habitat, description. Il corpo Markdown della scheda va dopo la scheda laterale.
+Campi vuoti = riga non mostrata. NON mettere qui testi specifici di una pianta. Si modifica dall'admin > Erbacedario.
+{%- endcomment -%}
+<style>
+.erba-box{float:right;width:300px;max-width:100%;margin:0 0 1.2rem 1.6rem;border:1px solid #d9d9d9;border-radius:8px;background:#f8f9f7;font-size:.92rem;line-height:1.45;overflow:hidden}
+.erba-box-t{background:var(--gc-acc,#2f6f3e);color:#fff;font-weight:700;text-align:center;padding:.6rem .8rem}
+.erba-box dl{margin:0;padding:.4rem .9rem .7rem}
+.erba-box dt{font-weight:700;font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;color:#555;margin-top:.7rem}
+.erba-box dd{margin:.1rem 0 0}
+.erba-tag{display:inline-block;background:#e9efe6;border-radius:999px;padding:.1rem .6rem;margin:.15rem .2rem 0 0;font-size:.85rem}
+.erba-nota{clear:both;margin-top:2rem;padding:.8rem 1rem;border:1px solid #e0e0e0;border-radius:8px;background:#fafafa;font-size:.9rem;color:#555}
+@media(max-width:700px){.erba-box{float:none;width:auto;margin:0 0 1.2rem}}
+</style>
+<aside class="erba-box" aria-label="Scheda botanica">
+<div class="erba-box-t">{{ page.title }}</div>
+<dl>
+{% if page.scientifico %}<dt>Nome scientifico</dt><dd><i>{{ page.scientifico }}</i></dd>{% endif %}
+{% if page.famiglia %}<dt>Famiglia</dt><dd>{{ page.famiglia }}</dd>{% endif %}
+{% if page.parti %}<dt>Parti utilizzate</dt><dd>{{ page.parti }}</dd>{% endif %}
+{% if page.proprieta %}<dt>Propriet&agrave; tradizionali</dt><dd>{% assign pr = page.proprieta | split: "," %}{% for p in pr %}<span class="erba-tag">{{ p | strip }}</span>{% endfor %}</dd>{% endif %}
+{% if page.habitat %}<dt>Habitat e coltivazione</dt><dd>{{ page.habitat }}</dd>{% endif %}
+</dl>
+</aside>
+{{ content }}
+<p class="erba-nota"><b>Nota.</b> Le informazioni dell'erbacedario hanno scopo divulgativo e non sostituiscono il parere di un medico o di un erborista. In gravidanza, allattamento, con terapie in corso o patologie, chiedi sempre un parere professionale prima dell'uso.</p>
+<p><a href="{{ '/erbacedario/' | relative_url }}">&larr; Tutte le schede dell'erbacedario</a></p>
