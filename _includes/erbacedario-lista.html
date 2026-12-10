@@ -6,6 +6,7 @@ Usato da _pages/erbacedario.md. Non contiene testi di piante: legge solo le sche
 {% assign gruppi = schede | group_by_exp: "s", "s.title | slice: 0 | upcase" %}
 <style>
 .erb{max-width:980px;margin:0 auto}
+.article-auto-toc{display:none!important}
 .erb-q{width:100%;padding:.7rem 1rem;border:1px solid var(--gc-line,#e6e8ee);border-radius:14px;font-size:1rem;box-sizing:border-box}
 .erb-q:focus{outline:none;border-color:var(--gc-acc,#2f6f3e);box-shadow:0 0 0 2px color-mix(in srgb,var(--gc-acc,#2f6f3e) 30%,transparent)}
 .erb-az{display:flex;flex-wrap:wrap;gap:.3rem;margin:1rem 0}
